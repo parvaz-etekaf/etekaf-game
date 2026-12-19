@@ -102,9 +102,18 @@ let answersData=[];
 let scoresData=[];
 let settingsData=[];
 
+/* اختلاف ساعت سرور و دستگاه */
+let serverTimeOffset=0;
+
+function currentTime(){
+return Date.now()+serverTimeOffset;
+}
+
 const $=id=>document.getElementById(id);
 
-function showMessage(text){$("message").textContent=text;}
+function showMessage(text){
+$("message").textContent=text;
+}
 
 function isCompleted(missionId){
 return answersData.some(a=>
@@ -116,16 +125,24 @@ a.is_submitted===true
 /* ورود دانش‌آموز قبلی */
 async function login(){
 const code=$("accessCode").value.trim();
-const {data,error}=await db.functions.invoke("student-login",{body:{code}});
+
+const {data,error}=await db.functions.invoke("student-login",{
+body:{code}
+});
+
 if(error)throw error;
-if(!data||!data.success)throw new Error(data?.message||"ورود با این کد انجام نشد.");
+if(!data||!data.success){
+throw new Error(data?.message||"ورود با این کد انجام نشد.");
+}
 
 if(data.token_hash){
 const {error:authError}=await db.auth.verifyOtp({
-token_hash:data.token_hash,type:"magiclink"
+token_hash:data.token_hash,
+type:"magiclink"
 });
 if(authError)throw authError;
 }
+
 await loadDashboard();
 }
 
@@ -133,28 +150,38 @@ await loadDashboard();
 async function register(){
 const code=$("accessCode").value.trim();
 const fullName=$("fullName").value.trim();
+
 if(!fullName)throw new Error("نام کامل را وارد کن.");
 
 const {data,error}=await db.functions.invoke("student-register",{
 body:{code,full_name:fullName}
 });
+
 if(error)throw error;
-if(!data||!data.success)throw new Error(data?.message||"ثبت‌نام انجام نشد.");
+if(!data||!data.success){
+throw new Error(data?.message||"ثبت‌نام انجام نشد.");
+}
 
 if(data.token_hash){
 const {error:authError}=await db.auth.verifyOtp({
-token_hash:data.token_hash,type:"magiclink"
+token_hash:data.token_hash,
+type:"magiclink"
 });
 if(authError)throw authError;
 }
+
 await loadDashboard();
 }
 
-/* تشخیص خودکار ورود یا ثبت‌نام */
+/* ورود یا ثبت‌نام */
 async function handleLogin(){
 const code=$("accessCode").value.trim();
 const fullName=$("fullName").value.trim();
-if(!code){showMessage("کد اختصاصی را وارد کن.");return;}
+
+if(!code){
+showMessage("کد اختصاصی را وارد کن.");
+return;
+}
 
 $("mainButton").disabled=true;
 showMessage("در حال بررسی اطلاعات...");
@@ -176,28 +203,61 @@ $("mainButton").disabled=false;
 /* دریافت داشبورد */
 async function loadDashboard(){
 const {data:authData,error:authError}=await db.auth.getUser();
-if(authError||!authData.user)throw new Error("نشست کاربری پیدا نشد.");
+
+if(authError||!authData.user){
+throw new Error("نشست کاربری پیدا نشد.");
+}
 
 const {data:student,error}=await db.from("students")
-.select("*").eq("auth_user_id",authData.user.id).single();
-if(error||!student)throw new Error("اطلاعات دانش‌آموز پیدا نشد.");
+.select("*")
+.eq("auth_user_id",authData.user.id)
+.single();
+
+if(error||!student){
+throw new Error("اطلاعات دانش‌آموز پیدا نشد.");
+}
+
 currentStudent=student;
 
 const {data:martyr,error:martyrError}=await db.from("martyrs")
-.select("*").eq("id",student.martyr_id).single();
-if(martyrError)throw new Error("اطلاعات شهید دریافت نشد.");
+.select("*")
+.eq("id",student.martyr_id)
+.single();
 
+if(martyrError){
+throw new Error("اطلاعات شهید دریافت نشد.");
+}
+
+/* دریافت اطلاعات و ساعت واقعی سرور */
 const results=await Promise.all([
 db.from("missions").select("*").order("stage_number"),
 db.from("answers").select("*").eq("student_id",student.id),
 db.from("scores").select("*").eq("student_id",student.id),
 db.from("game_settings").select("*")
 ]);
+
 const [missions,answers,scores,settings]=results;
 
 for(const result of results){
 if(result.error)throw result.error;
 }
+
+/* خواندن زمان از تابع Supabase */
+const {data:serverTimeData,error:serverTimeError}=
+await db.rpc("get_server_time");
+
+if(serverTimeError){
+console.error("خطای دریافت ساعت سرور:",serverTimeError);
+throw new Error("دریافت ساعت سرور انجام نشد. تنظیمات تابع get_server_time را بررسی کنید.");
+}
+
+const serverMillis=new Date(serverTimeData).getTime();
+
+if(!Number.isFinite(serverMillis)){
+throw new Error("زمان دریافتی از سرور معتبر نیست.");
+}
+
+serverTimeOffset=serverMillis-Date.now();
 
 missionsData=missions.data||[];
 answersData=answers.data||[];
@@ -207,9 +267,14 @@ settingsData=settings.data||[];
 $("studentName").textContent=student.full_name;
 $("martyrName").textContent=martyr?.full_name||"ثبت نشده";
 $("totalScore").textContent=student.total_score||0;
-$("martyrBiography").textContent=martyr?.biography||"هنوز شرح زندگی این شهید ثبت نشده است.";
+
+$("martyrBiography").textContent=
+martyr?.biography||"هنوز شرح زندگی این شهید ثبت نشده است.";
+
 $("martyrDetails").textContent=[
-martyr?.birthplace,martyr?.martyrdom_place,martyr?.martyrdom_date
+martyr?.birthplace,
+martyr?.martyrdom_place,
+martyr?.martyrdom_date
 ].filter(Boolean).join(" | ");
 
 if(martyr?.source_url){
@@ -221,53 +286,102 @@ $("martyrSource").classList.add("hidden");
 
 $("authSection").classList.add("hidden");
 $("dashboard").classList.remove("hidden");
+
 renderMissions();
 }
 
-/* بررسی زمان‌بندی */
+/* بررسی زمان‌بندی با ساعت سرور */
 function isUnlocked(mission){
 const stage=Number(mission.stage_number);
-const setting=settingsData.find(s=>Number(s.stage_number)===stage);
+
+const setting=settingsData.find(
+s=>Number(s.stage_number)===stage
+);
 
 if(!setting)return false;
-if(String(setting.is_open).toLowerCase()!=="true")return false;
 
-const now=Date.now();
-const start=setting.start_at?new Date(setting.start_at).getTime():null;
-const end=setting.end_at?new Date(setting.end_at).getTime():null;
+if(String(setting.is_open).toLowerCase()!=="true"){
+return false;
+}
 
-if(start!==null&&Number.isFinite(start)&&now<start)return false;
-if(end!==null&&Number.isFinite(end)&&now>=end)return false;
+const now=currentTime();
+
+const start=setting.start_at
+?new Date(setting.start_at).getTime():null;
+
+const end=setting.end_at
+?new Date(setting.end_at).getTime():null;
+
+if(start!==null&&Number.isFinite(start)&&now<start){
+return false;
+}
+
+if(end!==null&&Number.isFinite(end)&&now>=end){
+return false;
+}
 
 if(stage===1)return true;
 
-const previous=missionsData.find(m=>Number(m.stage_number)===stage-1);
+const previous=missionsData.find(
+m=>Number(m.stage_number)===stage-1
+);
+
 return !!previous&&isCompleted(previous.id);
 }
 
 /* توضیح علت قفل */
 function lockReason(mission){
 const stage=Number(mission.stage_number);
-const setting=settingsData.find(s=>Number(s.stage_number)===stage);
 
-if(!setting)return "🔒 تنظیمات زمان‌بندی این مرحله پیدا نشد.";
-if(String(setting.is_open).toLowerCase()!=="true")return "🔒 این مرحله هنوز توسط مدیر باز نشده است.";
+const setting=settingsData.find(
+s=>Number(s.stage_number)===stage
+);
 
-const now=Date.now();
-if(setting.start_at&&now<new Date(setting.start_at).getTime())return "🔒 زمان شروع مأموریت نرسیده است.";
-if(setting.end_at&&now>=new Date(setting.end_at).getTime())return "🔒 زمان مأموریت به پایان رسیده است.";
+if(!setting){
+return "🔒 تنظیمات زمان‌بندی این مرحله پیدا نشد.";
+}
+
+if(String(setting.is_open).toLowerCase()!=="true"){
+return "🔒 این مرحله هنوز توسط مدیر باز نشده است.";
+}
+
+const now=currentTime();
+
+const start=setting.start_at
+?new Date(setting.start_at).getTime():null;
+
+const end=setting.end_at
+?new Date(setting.end_at).getTime():null;
+
+if(start!==null&&Number.isFinite(start)&&now<start){
+return "🔒 زمان شروع مأموریت نرسیده است.";
+}
+
+if(end!==null&&Number.isFinite(end)&&now>=end){
+return "🔒 زمان مأموریت به پایان رسیده است.";
+}
 
 if(stage>1){
-const previous=missionsData.find(m=>Number(m.stage_number)===stage-1);
-if(!previous)return "🔒 مأموریت قبلی پیدا نشد.";
-if(!isCompleted(previous.id))return "🔒 ابتدا مأموریت قبلی را تکمیل کن.";
+const previous=missionsData.find(
+m=>Number(m.stage_number)===stage-1
+);
+
+if(!previous){
+return "🔒 مأموریت قبلی پیدا نشد.";
 }
+
+if(!isCompleted(previous.id)){
+return "🔒 ابتدا مأموریت قبلی را تکمیل کن.";
+}
+}
+
 return "🔒 وضعیت دسترسی مشخص نیست.";
 }
 
 /* نمایش مأموریت‌ها */
 function renderMissions(){
 const list=$("missionList");
+
 list.replaceChildren();
 $("missionOne").classList.add("hidden");
 
@@ -299,9 +413,13 @@ status.textContent=completed
 ?"🟢 مأموریت در دسترس است."
 :lockReason(mission);
 
-const score=scoresData.find(s=>String(s.mission_id)===String(mission.id));
+const score=scoresData.find(
+s=>String(s.mission_id)===String(mission.id)
+);
+
 const scoreText=document.createElement("p");
 scoreText.className="muted";
+
 scoreText.textContent=score
 ?`امتیاز شما: ${score.score} از ${mission.max_score||100}`
 :`امتیاز مأموریت: ${mission.max_score||100}`;
@@ -310,7 +428,10 @@ box.append(title,desc,status,scoreText);
 list.appendChild(box);
 });
 
-const first=missionsData.find(m=>String(m.id)===MISSION_ONE_ID);
+const first=missionsData.find(
+m=>String(m.id)===MISSION_ONE_ID
+);
+
 if(first&&isUnlocked(first)&&!isCompleted(MISSION_ONE_ID)){
 $("missionOne").classList.remove("hidden");
 }
@@ -326,10 +447,12 @@ if(!a1||!a2||!a3){
 $("missionMessage").textContent="لطفاً به هر سه سؤال پاسخ بده.";
 return;
 }
+
 if(!currentStudent){
 $("missionMessage").textContent="اطلاعات دانش‌آموز پیدا نشد.";
 return;
 }
+
 if(isCompleted(MISSION_ONE_ID)){
 $("missionMessage").textContent="پاسخ این مأموریت قبلاً ثبت شده است.";
 return;
@@ -353,12 +476,18 @@ is_submitted:true
 }).select().single();
 
 if(error)throw error;
+
 answersData.push(data);
-$("missionMessage").textContent="✅ پاسخ‌ها با موفقیت ثبت شدند.";
+
+$("missionMessage").textContent=
+"✅ پاسخ‌ها با موفقیت ثبت شدند.";
+
 renderMissions();
+
 }catch(error){
 console.error(error);
-$("missionMessage").textContent="ثبت پاسخ انجام نشد: "+(error.message||"خطای نامشخص");
+$("missionMessage").textContent=
+"ثبت پاسخ انجام نشد: "+(error.message||"خطای نامشخص");
 }finally{
 $("submitMission").disabled=false;
 }
@@ -367,15 +496,20 @@ $("submitMission").disabled=false;
 /* خروج */
 async function logout(){
 await db.auth.signOut();
+
 currentStudent=null;
 missionsData=[];
 answersData=[];
 scoresData=[];
 settingsData=[];
+serverTimeOffset=0;
+
 $("dashboard").classList.add("hidden");
 $("authSection").classList.remove("hidden");
+
 $("accessCode").value="";
 $("fullName").value="";
+
 showMessage("");
 }
 
@@ -388,11 +522,15 @@ $("logoutButton").addEventListener("click",logout);
 async function checkSession(){
 try{
 const {data}=await db.auth.getSession();
-if(data.session)await loadDashboard();
+
+if(data.session){
+await loadDashboard();
+}
 }catch(error){
 console.error(error);
 }
 }
+
 checkSession();
 </script>
 </body>
