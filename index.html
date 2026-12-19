@@ -3,809 +3,512 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#102b26">
-  <title>پرواز | قرارگاه فرهنگی اعتکاف</title>
+  <title>پرواز | عملیات کشف حقیقت</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      min-height: 100vh;
-      font-family: Tahoma, Arial, sans-serif;
-      background: #102b26;
+      font-family: Tahoma, sans-serif;
+      background: #101e2b;
       color: #f5f0df;
       line-height: 1.9;
     }
-
-    button, input {
-      font-family: inherit;
-      font-size: 15px;
-    }
-
     .container {
-      width: min(92%, 650px);
-      margin: 35px auto;
+      width: min(94%, 760px);
+      margin: 28px auto;
     }
-
     .header {
       text-align: center;
-      padding: 25px 10px;
-    }
-
-    .logo {
-      width: 75px;
-      height: 75px;
-      margin: auto;
-      border: 2px solid #d6b66e;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 35px;
-      color: #d6b66e;
-    }
-
-    h1 {
-      color: #e2c47d;
-      margin-bottom: 5px;
-    }
-
-    .subtitle {
-      color: #b9c9bd;
-      font-size: 13px;
-    }
-
-    .panel {
-      background: #193b32;
-      border: 1px solid #426052;
+      padding: 22px;
+      background: #193449;
+      border: 1px solid #b99a50;
       border-radius: 18px;
-      padding: 25px;
       margin-bottom: 20px;
-      box-shadow: 0 12px 30px #0003;
     }
-
-    .hidden {
-      display: none !important;
+    h1 { color: #e5c46b; margin: 0; }
+    h2, h3 { color: #e5c46b; }
+    .card {
+      background: #193449;
+      border: 1px solid #38566a;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
     }
-
-    h2 {
-      color: #e2c47d;
-      font-size: 21px;
-      margin-top: 0;
-    }
-
-    label {
-      display: block;
-      margin: 14px 0 6px;
-      color: #e9dfc2;
-    }
-
-    input {
+    input, textarea, button {
       width: 100%;
       padding: 13px;
-      border-radius: 10px;
-      border: 1px solid #718477;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 15px;
+      margin-top: 9px;
+    }
+    input, textarea {
       background: #f7f3e8;
-      color: #172d25;
-      outline: none;
+      color: #152536;
+      border: 1px solid #c8b779;
     }
-
-    input:focus {
-      border-color: #e2c47d;
-      box-shadow: 0 0 0 2px #e2c47d33;
-    }
-
+    textarea { min-height: 115px; resize: vertical; }
     button {
       border: 0;
-      border-radius: 10px;
-      padding: 12px 18px;
-      cursor: pointer;
+      background: #c5a451;
+      color: #172635;
       font-weight: bold;
+      cursor: pointer;
     }
-
-    button:disabled {
-      opacity: .6;
-      cursor: wait;
-    }
-
-    .primary {
-      width: 100%;
-      margin-top: 20px;
-      background: #d6b66e;
-      color: #172d25;
-    }
-
-    .secondary {
-      width: 100%;
-      margin-top: 12px;
-      background: transparent;
-      color: #e2c47d;
-      border: 1px solid #d6b66e;
-    }
-
-    .message {
-      min-height: 25px;
-      font-size: 13px;
-      margin-top: 15px;
-      overflow-wrap: anywhere;
-    }
-
-    .info-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .info-card {
-      background: #24483c;
-      padding: 15px;
-      border-radius: 12px;
-      border: 1px solid #496653;
-    }
-
-    .info-card small {
-      color: #bdc9b9;
-    }
-
-    .info-card strong {
-      display: block;
-      color: #e2c47d;
-      margin-top: 5px;
-      overflow-wrap: anywhere;
-    }
-
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .muted { color: #c2cbd0; font-size: 14px; }
+    .hidden { display: none !important; }
     .mission {
-      background: #24483c;
-      border: 1px solid #496653;
-      border-radius: 12px;
-      padding: 16px;
-      margin-top: 13px;
+      border: 1px solid #b99a50;
+      border-radius: 13px;
+      padding: 15px;
+      margin: 12px 0;
     }
-
-    .mission h3 {
-      color: #e2c47d;
-      margin: 0 0 8px;
-      font-size: 17px;
+    .question {
+      padding: 12px;
+      background: #223f52;
+      border-radius: 10px;
+      margin: 12px 0;
     }
-
-    .muted {
-      color: #c4d0c3;
-      font-size: 13px;
-    }
-
-    .logout {
-      background: #713e36;
-      color: white;
-      width: 100%;
-      margin-top: 20px;
-    }
-
-    .footer {
-      text-align: center;
-      color: #91a69a;
-      font-size: 12px;
-      padding: 20px;
-    }
-
-    @media (max-width: 430px) {
-      .container {
-        margin-top: 12px;
-      }
-
-      .panel {
-        padding: 18px;
-      }
-
-      .info-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    .gold { color: #e5c46b; }
+    #message { color: #f2cf79; }
   </style>
 </head>
 
 <body>
+<div class="container">
 
-  <main class="container">
+  <header class="header">
+    <h1>پرواز</h1>
+    <p>عملیات کشف حقیقت | پرونده ویژه دانش‌آموز</p>
+  </header>
 
-    <header class="header">
-      <div class="logo">✦</div>
-      <h1>پرواز</h1>
-      <div class="subtitle">
-        قرارگاه فرهنگی و تربیتی اعتکاف
-      </div>
-    </header>
+  <section id="authSection" class="card">
+    <h2>ورود به اتاق عملیات</h2>
 
-    <!-- صفحه ورود و ثبت نام -->
-    <section class="panel" id="authBox">
+    <label for="accessCode">کد اختصاصی دانش‌آموز</label>
+    <input id="accessCode" autocomplete="off" placeholder="کد اختصاصی را وارد کنید">
 
-      <h2 id="formTitle">ورود به عملیات</h2>
+    <div id="nameArea">
+      <label for="fullName">نام و نام خانوادگی</label>
+      <input id="fullName" placeholder="نام کامل خود را وارد کنید">
+    </div>
 
-      <p class="muted" id="formDescription">
-        کد اختصاصی خود را وارد کنید.
+    <button id="mainButton" type="button">ورود / ثبت‌نام</button>
+    <p id="message"></p>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="card">
+      <h2>خوش آمدی، <span id="studentName"></span></h2>
+      <p>شهید اختصاص‌یافته: <strong id="martyrName" class="gold"></strong></p>
+      <p>مجموع امتیاز: <strong id="totalScore">۰</strong></p>
+      <button id="logoutButton" type="button">خروج از حساب</button>
+    </div>
+
+    <div class="card">
+      <h2>پرونده شهید</h2>
+      <p id="martyrBiography">در حال دریافت اطلاعات پرونده...</p>
+      <p id="martyrDetails" class="muted"></p>
+      <a id="martyrSource" class="gold hidden" target="_blank" rel="noopener">مشاهده منبع</a>
+    </div>
+
+    <div class="card">
+      <h2>مأموریت‌های شما</h2>
+      <div id="missionList"></div>
+    </div>
+
+    <div id="missionOne" class="card hidden">
+      <h2>مأموریت اول: عملیات کشف حقیقت</h2>
+      <p class="muted">
+        پرونده شهید اختصاص‌یافته را مطالعه کن و با استناد به اطلاعات آن پاسخ بده.
       </p>
 
-      <label for="accessCode">کد اختصاصی</label>
-      <input
-        id="accessCode"
-        type="text"
-        autocomplete="off"
-        placeholder="کد اختصاصی خود را وارد کنید"
-      >
-
-      <div id="fullName" class="hidden">
-        <label for="fullNameInput">
-          نام و نام خانوادگی
-        </label>
-        <input
-          id="fullNameInput"
-          type="text"
-          autocomplete="name"
-          placeholder="نام و نام خانوادگی"
-        >
+      <div class="question">
+        <strong>۱. کدام ویژگی یا انتخاب مهم این شهید، مسیر زندگی او را متمایز می‌کند؟ با دلیل توضیح بده.</strong>
+        <textarea id="answer1" placeholder="پاسخ خود را بنویس..."></textarea>
       </div>
 
-      <button class="primary" id="mainButton" type="button">
-        ورود به عملیات
-      </button>
-
-      <button class="secondary" id="switchButton" type="button">
-        ثبت‌نام دانش‌آموز جدید
-      </button>
-
-      <div class="message" id="authMessage"></div>
-
-    </section>
-
-    <!-- داشبورد دانش آموز -->
-    <section id="dashboard" class="hidden">
-
-      <div class="panel">
-        <h2>خوش آمدید به قرارگاه</h2>
-
-        <p>
-          دانش‌آموز:
-          <strong id="studentName"></strong>
-        </p>
-
-        <div class="info-grid">
-
-          <div class="info-card">
-            <small>شهید اختصاص‌یافته</small>
-            <strong id="martyrName">در حال بارگذاری...</strong>
-          </div>
-
-          <div class="info-card">
-            <small>مجموع امتیازها</small>
-            <strong id="totalScore">۰</strong>
-          </div>
-
-        </div>
+      <div class="question">
+        <strong>۲. از میان اطلاعات پرونده، کدام رویداد یا تصمیم را نقطه عطف زندگی او می‌دانی؟ چرا؟</strong>
+        <textarea id="answer2" placeholder="پاسخ خود را بنویس..."></textarea>
       </div>
 
-      <div class="panel">
-        <h2>مأموریت‌های شما</h2>
-        <p class="muted">
-          مأموریت‌ها را به ترتیب مراحل دنبال کنید.
-        </p>
-
-        <div id="missionList">
-          در حال دریافت مأموریت‌ها...
-        </div>
-
-        <button
-          class="logout"
-          id="logoutButton"
-          type="button"
-        >
-          خروج از حساب
-        </button>
+      <div class="question">
+        <strong>۳. اگر بخواهی یک پیام از زندگی این شهید برای نوجوانان امروز استخراج کنی، آن پیام چیست؟ به چه اطلاعاتی تکیه می‌کنی؟</strong>
+        <textarea id="answer3" placeholder="پاسخ خود را بنویس..."></textarea>
       </div>
 
-    </section>
+      <button id="submitMission" type="button">ثبت نهایی پاسخ‌ها</button>
+      <p id="missionMessage"></p>
+    </div>
+  </section>
+</div>
 
-    <footer class="footer">
-      پرواز | مسیر رشد، آگاهی و معرفت
-    </footer>
+<script>
+const SUPABASE_URL = "https://onstvalbtzttksttarmx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_sKayY6RVTM8YQo5sfZPlYw_xNclWeg-";
 
-  </main>
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+const MISSION_ONE_ID = "63984c63-6ee1-4673-bd14-33bd53a653cd";
 
-  <script>
-    "use strict";
+let currentStudent = null;
+let currentMartyr = null;
+let missionsData = [];
+let answersData = [];
+let scoresData = [];
+let settingsData = [];
 
-    const SUPABASE_URL =
-      "https://onstvalbtzttksttarmx.supabase.co";
+const $ = id => document.getElementById(id);
 
-    const SUPABASE_KEY =
-      "sb_publishable_sKayY6RVTM8YQo5sfZPlYw_xNclWeg-";
+function showMessage(text) {
+  $("message").textContent = text;
+}
 
-    const $ = id => document.getElementById(id);
+async function hashCode(code) {
+  const data = new TextEncoder().encode(code.trim());
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(digest))
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
 
-    let registerMode = false;
-    let db = null;
+async function login() {
+  const code = $("accessCode").value.trim();
+  const fullName = $("fullName").value.trim();
 
-    function getDB() {
-      if (db) return db;
+  if (!code) {
+    showMessage("کد اختصاصی را وارد کن.");
+    return;
+  }
 
-      if (!window.supabase) {
-        throw new Error(
-          "کتابخانه اتصال به سرور بارگذاری نشده است."
-        );
-      }
+  $("mainButton").disabled = true;
+  showMessage("در حال بررسی کد...");
 
-      db = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-      );
+  try {
+    const { data, error } = await db.functions.invoke(
+      "student-login",
+      { body: { code } }
+    );
 
-      return db;
+    if (error || !data || !data.success) {
+      showMessage("کد پیدا نشد یا ورود انجام نشد.");
+      return;
     }
 
-    function message(text, error = false) {
-      $("authMessage").textContent = text;
-      $("authMessage").style.color =
-        error ? "#ffb5a8" : "#f3d89e";
-    }
-
-    function switchMode() {
-      registerMode = !registerMode;
-
-      $("fullName").classList.toggle(
-        "hidden",
-        !registerMode
-      );
-
-      $("formTitle").textContent = registerMode
-        ? "ثبت‌نام در قرارگاه"
-        : "ورود به عملیات";
-
-      $("formDescription").textContent = registerMode
-        ? "کد اختصاصی و نام و نام خانوادگی را وارد کنید."
-        : "کد اختصاصی خود را وارد کنید.";
-
-      $("mainButton").textContent = registerMode
-        ? "ثبت‌نام و ورود"
-        : "ورود به عملیات";
-
-      $("switchButton").textContent = registerMode
-        ? "بازگشت به ورود"
-        : "ثبت‌نام دانش‌آموز جدید";
-
-      message("");
-    }
-
-    async function submitForm() {
-      const code = $("accessCode").value.trim();
-      const fullName = $("fullNameInput").value.trim();
-      const button = $("mainButton");
-
-      if (!code) {
-        message("لطفاً کد اختصاصی را وارد کنید.", true);
-        return;
-      }
-
-      if (registerMode && !fullName) {
-        message(
-          "لطفاً نام و نام خانوادگی را وارد کنید.",
-          true
-        );
-        return;
-      }
-
-      button.disabled = true;
-      message("در حال بررسی اطلاعات...");
-
-      try {
-        const client = getDB();
-
-        const functionName = registerMode
-          ? "student-register"
-          : "student-login";
-
-        const body = registerMode
-          ? { code, full_name: fullName }
-          : { code };
-
-        const { data, error } =
-          await client.functions.invoke(
-            functionName,
-            { body }
-          );
-
-        if (error) {
-          let detail =
-            error.message || "خطا در ارتباط با سرور.";
-
-          if (error.context) {
-            try {
-              const response =
-                await error.context.clone().json();
-
-              detail += " | " +
-                (response.message ||
-                  JSON.stringify(response));
-            } catch (_) {}
-          }
-
-          throw new Error(detail);
-        }
-
-        if (
-          !data ||
-          !data.success ||
-          !data.token_hash
-        ) {
-          throw new Error(
-            data?.message || "ورود انجام نشد."
-          );
-        }
-
-        message("در حال ورود به قرارگاه...");
-
-        const {
-          data: authData,
-          error: authError
-        } = await client.auth.verifyOtp({
-          token_hash: data.token_hash,
-          type: "magiclink"
-        });
-
-        if (authError) throw authError;
-
-        if (!authData.user) {
-          throw new Error("تأیید حساب انجام نشد.");
-        }
-
-        await loadDashboard(authData.user);
-
-      } catch (error) {
-        console.error("LOGIN ERROR:", error);
-
-        message(
-          error.message || "خطا در ورود به سامانه.",
-          true
-        );
-
-      } finally {
-        button.disabled = false;
-      }
-    }
-
-    async function loadDashboard(user) {
-      const client = getDB();
-
-      const {
-        data: student,
-        error: studentError
-      } = await client
-        .from("students")
-        .select(
-          "id,full_name,martyr_id,total_score"
-        )
-        .eq("auth_user_id", user.id)
-        .single();
-
-      if (studentError) {
-        throw new Error(
-          "خطای دریافت اطلاعات دانش‌آموز: " +
-          studentError.message
-        );
-      }
-
-      if (!student) {
-        throw new Error(
-          "اطلاعات دانش‌آموز پیدا نشد."
-        );
-      }
-
-      $("studentName").textContent =
-        student.full_name;
-
-      $("totalScore").textContent =
-        Number(student.total_score || 0)
-          .toLocaleString("fa-IR");
-
-      if (student.martyr_id) {
-        const {
-          data: martyr,
-          error: martyrError
-        } = await client
-          .from("martyrs")
-          .select("full_name")
-          .eq("id", student.martyr_id)
-          .single();
-
-        if (martyrError) {
-          throw new Error(
-            "خطای دریافت پرونده شهید: " +
-            martyrError.message
-          );
-        }
-
-        $("martyrName").textContent =
-          martyr.full_name;
-
-      } else {
-        $("martyrName").textContent =
-          "پرونده‌ای اختصاص نیافته است.";
-      }
-
-      const {
-        data: missions,
-        error: missionError
-      } = await client
-        .from("missions")
-        .select(
-          "id,title,description,stage_number,is_active"
-        )
-        .eq("is_active", true)
-        .order("stage_number");
-
-      if (missionError) {
-        throw new Error(
-          "خطای دریافت مأموریت‌ها: " +
-          missionError.message
-        );
-      }
-
-      const {
-        data: settings,
-        error: settingsError
-      } = await client
-        .from("game_settings")
-        .select(
-          "stage_number,is_open,start_at,end_at"
-        )
-        .order("stage_number");
-
-      if (settingsError) {
-        throw new Error(
-          "خطای دریافت زمان‌بندی: " +
-          settingsError.message
-        );
-      }
-
-      const {
-        data: answers,
-        error: answersError
-      } = await client
-        .from("answers")
-        .select("mission_id")
-        .eq("student_id", student.id);
-
-      if (answersError) {
-        throw new Error(
-          "خطای دریافت پاسخ‌ها: " +
-          answersError.message
-        );
-      }
-
-      const {
-        data: scores,
-        error: scoresError
-      } = await client
-        .from("scores")
-        .select("mission_id,score")
-        .eq("student_id", student.id);
-
-      if (scoresError) {
-        throw new Error(
-          "خطای دریافت امتیازها: " +
-          scoresError.message
-        );
-      }
-
-      renderMissions(
-        missions || [],
-        scores || [],
-        settings || [],
-        answers || []
-      );
-
-      $("authBox").classList.add("hidden");
-      $("dashboard").classList.remove("hidden");
-    }
-
-    function renderMissions(
-      missions,
-      scores,
-      settings,
-      answers
-    ) {
-      const list = $("missionList");
-      list.replaceChildren();
-
-      if (!missions.length) {
-        list.textContent =
-          "هنوز مأموریتی ثبت نشده است.";
-        return;
-      }
-
-      const now = Date.now();
-
-      missions.forEach(mission => {
-        const box = document.createElement("div");
-        box.className = "mission";
-
-        const setting = settings.find(
-          item =>
-            Number(item.stage_number) ===
-            Number(mission.stage_number)
-        );
-
-        const completed = answers.some(
-          answer =>
-            answer.mission_id === mission.id
-        );
-
-        const previousCompleted =
-          Number(mission.stage_number) === 1 ||
-          answers.some(answer => {
-            const previous = missions.find(
-              item =>
-                item.id === answer.mission_id
-            );
-
-            return previous &&
-              Number(previous.stage_number) ===
-              Number(mission.stage_number) - 1;
-          });
-
-        const started =
-          setting &&
-          (
-            !setting.start_at ||
-            now >=
-              new Date(setting.start_at).getTime()
-          );
-
-        const notEnded =
-          setting &&
-          (
-            !setting.end_at ||
-            now <
-              new Date(setting.end_at).getTime()
-          );
-
-        const unlocked = Boolean(
-          setting &&
-          setting.is_open &&
-          started &&
-          notEnded &&
-          previousCompleted
-        );
-
-        const title = document.createElement("h3");
-        title.textContent = mission.title;
-
-        const description =
-          document.createElement("p");
-
-        description.className = "muted";
-        description.textContent =
-          mission.description || "";
-
-        const status =
-          document.createElement("p");
-
-        status.className = "muted";
-
-        if (completed) {
-          status.textContent =
-            "✅ پاسخ شما ثبت شده است.";
-        } else if (!previousCompleted) {
-          status.textContent =
-            "🔒 ابتدا مأموریت قبلی را تکمیل کنید.";
-        } else if (!unlocked) {
-          status.textContent =
-            "🔒 این مأموریت هنوز باز نیست.";
-        } else {
-          status.textContent =
-            "🟢 مأموریت در دسترس است.";
-        }
-
-        const score = scores.find(
-          item => item.mission_id === mission.id
-        );
-
-        const points =
-          document.createElement("p");
-
-        points.className = "muted";
-        points.textContent =
-          "امتیاز: " +
-          Number(score?.score || 0)
-            .toLocaleString("fa-IR");
-
-        box.append(
-          title,
-          description,
-          status,
-          points
-        );
-
-        list.appendChild(box);
+    if (data.token_hash) {
+      const { error: authError } = await db.auth.verifyOtp({
+        token_hash: data.token_hash,
+        type: "magiclink"
       });
+
+      if (authError) throw authError;
     }
 
-    async function logout() {
-      const button = $("logoutButton");
-      button.disabled = true;
+    await loadDashboard();
 
-      try {
-        const client = getDB();
+  } catch (error) {
+    console.error(error);
+    showMessage("خطا در ورود. دوباره تلاش کن.");
+  } finally {
+    $("mainButton").disabled = false;
+  }
+}
 
-        const { error } =
-          await client.auth.signOut();
+async function register() {
+  const code = $("accessCode").value.trim();
+  const fullName = $("fullName").value.trim();
 
-        if (error) throw error;
+  if (!code || !fullName) {
+    showMessage("کد و نام کامل را وارد کن.");
+    return;
+  }
 
-        $("dashboard").classList.add("hidden");
-        $("authBox").classList.remove("hidden");
+  $("mainButton").disabled = true;
+  showMessage("در حال ثبت‌نام...");
 
-        $("accessCode").value = "";
-        $("fullNameInput").value = "";
+  try {
+    const { data, error } = await db.functions.invoke(
+      "student-register",
+      { body: { code, full_name: fullName } }
+    );
 
-        if (registerMode) {
-          switchMode();
-        }
-
-        message("با موفقیت خارج شدید.");
-
-      } catch (error) {
-        alert("خطا در خروج: " + error.message);
-
-      } finally {
-        button.disabled = false;
-      }
+    if (error || !data || !data.success) {
+      throw error || new Error("ثبت‌نام انجام نشد");
     }
 
-    /* اتصال دکمه‌ها */
-    $("switchButton").addEventListener(
-      "click",
-      switchMode
-    );
+    if (data.token_hash) {
+      const { error: authError } = await db.auth.verifyOtp({
+        token_hash: data.token_hash,
+        type: "magiclink"
+      });
+      if (authError) throw authError;
+    }
 
-    $("mainButton").addEventListener(
-      "click",
-      submitForm
-    );
+    await loadDashboard();
 
-    $("logoutButton").addEventListener(
-      "click",
-      logout
-    );
+  } catch (error) {
+    console.error(error);
+    showMessage("ثبت‌نام انجام نشد. کد را بررسی کن.");
+  } finally {
+    $("mainButton").disabled = false;
+  }
+}
 
-    /* بررسی نشست قبلی */
-    (async function checkSession() {
-      try {
-        const client = getDB();
+async function handleLogin() {
+  const code = $("accessCode").value.trim();
 
-        const {
-          data,
-          error
-        } = await client.auth.getSession();
+  if (!code) {
+    showMessage("کد اختصاصی را وارد کن.");
+    return;
+  }
 
-        if (error) throw error;
+  const { data: invite, error } = await db
+    .from("student_invites")
+    .select("claimed_at")
+    .eq("access_code_hash", await hashCode(code))
+    .maybeSingle();
 
-        if (data.session?.user) {
-          await loadDashboard(data.session.user);
-        }
+  if (error) {
+    showMessage("خطا در بررسی کد.");
+    return;
+  }
 
-      } catch (error) {
-        console.error("SESSION ERROR:", error);
+  if (invite && !invite.claimed_at) {
+    await register();
+  } else {
+    await login();
+  }
+}
 
-        message(
-          "برای ورود آماده هستید. کد اختصاصی خود را وارد کنید.",
-          true
-        );
-      }
-    })();
+async function loadDashboard() {
+  const { data: authData } = await db.auth.getUser();
+  const user = authData?.user;
 
-  </script>
+  if (!user) {
+    showMessage("ورود انجام نشد.");
+    return;
+  }
 
+  const { data: student, error } = await db
+    .from("students")
+    .select("*")
+    .eq("auth_user_id", user.id)
+    .single();
+
+  if (error || !student) {
+    showMessage("اطلاعات دانش‌آموز پیدا نشد.");
+    return;
+  }
+
+  currentStudent = student;
+
+  const { data: martyr } = await db
+    .from("martyrs")
+    .select("*")
+    .eq("id", student.martyr_id)
+    .single();
+
+  currentMartyr = martyr;
+
+  const [missions, answers, scores, settings] =
+    await Promise.all([
+      db.from("missions").select("*").order("stage_number"),
+      db.from("answers").select("*").eq("student_id", student.id),
+      db.from("scores").select("*").eq("student_id", student.id),
+      db.from("game_settings").select("*")
+    ]);
+
+  if (missions.error || answers.error || scores.error || settings.error) {
+    showMessage("خطا در دریافت اطلاعات داشبورد.");
+    return;
+  }
+
+  missionsData = missions.data || [];
+  answersData = answers.data || [];
+  scoresData = scores.data || [];
+  settingsData = settings.data || [];
+
+  $("studentName").textContent = student.full_name;
+  $("martyrName").textContent = martyr?.full_name || "ثبت نشده";
+  $("totalScore").textContent = student.total_score || 0;
+
+  $("martyrBiography").textContent =
+    martyr?.biography || "هنوز شرح زندگی این شهید ثبت نشده است.";
+
+  $("martyrDetails").textContent = [
+    martyr?.birthplace,
+    martyr?.martyrdom_place,
+    martyr?.martyrdom_date
+  ].filter(Boolean).join(" | ");
+
+  if (martyr?.source_url) {
+    $("martyrSource").href = martyr.source_url;
+    $("martyrSource").classList.remove("hidden");
+  }
+
+  $("authSection").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+
+  renderMissions();
+}
+
+function isCompleted(missionId) {
+  return answersData.some(
+    a => a.mission_id === missionId && a.is_submitted === true
+  );
+}
+
+function isUnlocked(mission) {
+  const setting = settingsData.find(
+    s => Number(s.stage_number) === Number(mission.stage_number)
+  );
+
+  if (!setting || !setting.is_open || !mission.is_active) return false;
+
+  const now = Date.now();
+
+  if (setting.start_at && now < new Date(setting.start_at).getTime()) return false;
+  if (setting.end_at && now >= new Date(setting.end_at).getTime()) return false;
+
+  if (Number(mission.stage_number) === 1) return true;
+
+  const previous = missionsData.find(
+    m => Number(m.stage_number) === Number(mission.stage_number) - 1
+  );
+
+  return previous && isCompleted(previous.id);
+}
+
+function renderMissions() {
+  const list = $("missionList");
+  list.replaceChildren();
+
+  missionsData.forEach(mission => {
+    const box = document.createElement("div");
+    box.className = "mission";
+
+    const title = document.createElement("h3");
+    title.textContent = mission.title;
+
+    const desc = document.createElement("p");
+    desc.textContent = mission.description || "";
+
+    const status = document.createElement("p");
+    status.className = "muted";
+
+    const completed = isCompleted(mission.id);
+    const unlocked = isUnlocked(mission);
+
+    if (completed) {
+      status.textContent = "✅ پاسخ ثبت شده است.";
+    } else if (unlocked) {
+      status.textContent = "🟢 مأموریت در دسترس است.";
+    } else {
+      status.textContent = "🔒 این مأموریت هنوز باز نیست.";
+    }
+
+    box.append(title, desc, status);
+    list.appendChild(box);
+
+    if (mission.id === MISSION_ONE_ID && unlocked && !completed) {
+      $("missionOne").classList.remove("hidden");
+    }
+  });
+
+  if (isCompleted(MISSION_ONE_ID)) {
+    $("missionOne").classList.add("hidden");
+  }
+}
+
+async function submitMissionOne() {
+  const a1 = $("answer1").value.trim();
+  const a2 = $("answer2").value.trim();
+  const a3 = $("answer3").value.trim();
+
+  if (!a1 || !a2 || !a3) {
+    $("missionMessage").textContent =
+      "لطفاً به هر سه سؤال پاسخ بده.";
+    return;
+  }
+
+  if (!currentStudent) return;
+
+  const existing = answersData.find(
+    a => a.mission_id === MISSION_ONE_ID
+  );
+
+  if (existing) {
+    $("missionMessage").textContent =
+      "پاسخ این مأموریت قبلاً ثبت شده است.";
+    return;
+  }
+
+  $("submitMission").disabled = true;
+  $("missionMessage").textContent = "در حال ثبت پاسخ‌ها...";
+
+  const answerText =
+    "پاسخ سؤال اول:\n" + a1 +
+    "\n\nپاسخ سؤال دوم:\n" + a2 +
+    "\n\nپاسخ سؤال سوم:\n" + a3;
+
+  try {
+    const { error } = await db
+      .from("answers")
+      .insert({
+        student_id: currentStudent.id,
+        mission_id: MISSION_ONE_ID,
+        answer_text: answerText,
+        submitted_at: new Date().toISOString(),
+        is_submitted: true
+      });
+
+    if (error) throw error;
+
+    $("missionMessage").textContent =
+      "✅ پاسخ‌ها با موفقیت ثبت شدند.";
+
+    answersData.push({
+      mission_id: MISSION_ONE_ID,
+      is_submitted: true
+    });
+
+    renderMissions();
+
+  } catch (error) {
+    console.error(error);
+    $("missionMessage").textContent =
+      "ثبت پاسخ انجام نشد. لطفاً دوباره تلاش کن.";
+  } finally {
+    $("submitMission").disabled = false;
+  }
+}
+
+async function logout() {
+  await db.auth.signOut();
+  currentStudent = null;
+  $("dashboard").classList.add("hidden");
+  $("authSection").classList.remove("hidden");
+}
+
+$("mainButton").addEventListener("click", handleLogin);
+$("submitMission").addEventListener("click", submitMissionOne);
+$("logoutButton").addEventListener("click", logout);
+
+async function checkSession() {
+  const { data } = await db.auth.getSession();
+  if (data.session) {
+    await loadDashboard();
+  }
+}
+
+checkSession();
+</script>
 </body>
 </html>
