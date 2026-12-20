@@ -548,33 +548,29 @@ async function handleAdminLogin(){
   showMessage("در حال بررسی حساب مدیر...");
 
   try{
-    const {data,error} = await db.auth.signInWithPassword({
-      email,
-      password
-    });
-
+    const {data,error} = await db.auth.signInWithPassword({email,password});
     if(error) throw error;
     if(!data.user) throw new Error("حساب کاربری پیدا نشد.");
 
-    const allowed = await verifyAdmin(data.user);
+    currentUser = data.user;
+    const allowed = await verifyAdmin(currentUser);
 
     if(!allowed){
       await db.auth.signOut();
-      throw new Error("این حساب در فهرست مدیران سامانه ثبت نشده است.");
+      currentUser = null;
+      throw new Error("این حساب مجوز مدیریت سامانه را ندارد.");
     }
 
-    currentUser = data.user;
     await loadAdminDashboard();
-
   }catch(error){
-    console.error(error);
-    showMessage(error.message || "ورود مدیر انجام نشد.");
+    console.error("Admin login error:",error);
+    showMessage("ورود مدیر ناموفق بود: " + (error.message || "خطای نامشخص"));
   }finally{
     $("adminLoginButton").disabled = false;
   }
 }
 
-/* بررسی نشست فعلی و تعیین نوع حساب */
+/* بازیابی نشست: ابتدا دانش‌آموز و سپس مدیر بررسی می‌شود */
 async function checkSession(){
   try{
     const {data,error} = await db.auth.getSession();
@@ -583,14 +579,32 @@ async function checkSession(){
 
     currentUser = data.session.user;
 
-    const isAdmin = await verifyAdmin(currentUser);
-    if(isAdmin){
-      await loadAdminDashboard();
-    }else{
+    // بررسی دانش‌آموز، بدون نیاز به دسترسی دانش‌آموز به جدول مدیران
+    const {data:student,error:studentError} = await db
+      .from("students")
+      .select("id")
+      .eq("auth_user_id",currentUser.id)
+      .maybeSingle();
+
+    if(studentError) throw studentError;
+
+    if(student){
       await loadStudentDashboard();
+      return;
     }
+
+    // اگر دانش‌آموز نبود، دسترسی مدیر بررسی می‌شود
+    const allowed = await verifyAdmin(currentUser);
+    if(allowed){
+      await loadAdminDashboard();
+      return;
+    }
+
+    await db.auth.signOut();
+    currentUser = null;
   }catch(error){
-    console.error("Session check:",error);
+    console.error("Session check error:",error);
+    showMessage("بازیابی ورود انجام نشد: " + (error.message || "خطای نامشخص"));
   }
 }
 
