@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -314,6 +313,45 @@ a{color:var(--gold2)}
     <button id="submitMission" class="full">ثبت نهایی پاسخ‌ها</button>
     <p id="missionMessage" class="message"></p>
   </div>
+
+  <!-- مأموریت دوم: رمزگشایی ابجد -->
+  <div id="missionTwo" class="card hidden">
+    <span class="pill">مأموریت شماره ۰۲ | ۱۰۰ امتیاز</span>
+    <h2 style="margin-top:12px">رمزگشایی ابجد</h2>
+    <p class="muted">سه قفل رمزآلود را با استفاده از جدول ابجد کبیر باز کن. ارزش هر حرف را پیدا کن و حروف را به همان ترتیب کنار هم بنویس.</p>
+
+    <div class="question">
+      <strong>راهنمای ابجد کبیر</strong>
+      <p class="muted">ا=۱، ب=۲، ج=۳، د=۴، ه=۵، و=۶، ز=۷، ح=۸، ط=۹، ی=۱۰، ک=۲۰، ل=۳۰، م=۴۰، ن=۵۰، س=۶۰، ع=۷۰، ف=۸۰، ص=۹۰، ق=۱۰۰، ر=۲۰۰، ش=۳۰۰، ت=۴۰۰، ث=۵۰۰، خ=۶۰۰، ذ=۷۰۰، ض=۸۰۰، ظ=۹۰۰، غ=۱۰۰۰</p>
+    </div>
+
+    <div class="question">
+      <strong>قفل اول | کشف واژه — ۲۵ امتیاز</strong>
+      <p>۲۰۰ + ۱ + ۵ = ۲۰۶</p>
+      <p class="muted">سه حرف متناظر با این عددها را به ترتیب پیدا کن و واژه را بنویس.</p>
+      <label for="mission2Answer1">پاسخ قفل اول</label>
+      <input id="mission2Answer1" autocomplete="off" placeholder="واژه اول">
+    </div>
+
+    <div class="question">
+      <strong>قفل دوم | پیام پنهان — ۳۰ امتیاز</strong>
+      <p>۵۰ + ۶ + ۲۰۰ = ۲۵۶</p>
+      <p class="muted">حروف متناظر را به ترتیب کنار هم قرار بده. چه واژه‌ای به دست می‌آید؟</p>
+      <label for="mission2Answer2">پاسخ قفل دوم</label>
+      <input id="mission2Answer2" autocomplete="off" placeholder="واژه دوم">
+    </div>
+
+    <div class="question">
+      <strong>قفل سوم | رمز نهایی — ۴۵ امتیاز</strong>
+      <p>دو واژه‌ای را که در قفل اول و دوم کشف کردی، کنار هم قرار بده.</p>
+      <p class="muted">پیام نهایی چیست؟ در یک تا دو جمله توضیح بده چرا این پیام را انتخاب کردی.</p>
+      <label for="mission2Answer3">پاسخ قفل سوم و توضیح</label>
+      <textarea id="mission2Answer3" placeholder="پیام نهایی و توضیح خود را بنویس..."></textarea>
+    </div>
+
+    <button id="submitMissionTwo" class="full">ثبت نهایی مأموریت دوم</button>
+    <p id="missionTwoMessage" class="message"></p>
+  </div>
 </section>
 
 <!-- پنل مدیر -->
@@ -340,7 +378,7 @@ a{color:var(--gold2)}
 
   <div class="card">
     <div class="topline">
-      <h2>پاسخ‌های مأموریت اول</h2>
+      <h2>پاسخ‌های مأموریت‌ها</h2>
       <button id="refreshAdmin" class="secondary">بروزرسانی</button>
     </div>
     <p class="muted">پاسخ‌ها را بررسی کن و برای هر دانش‌آموز نمره‌ای بین صفر تا ۱۰۰ ثبت کن.</p>
@@ -352,7 +390,6 @@ a{color:var(--gold2)}
 
 <div class="footer">پرواز | سامانه آموزشی عملیات کشف حقیقت</div>
 </div>
-
 <script>
 "use strict";
 
@@ -361,6 +398,7 @@ const SUPABASE_KEY = "sb_publishable_sKayY6RVTM8YQo5sfZPlYw_xNclWeg-";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const MISSION_ONE_ID = "63984c63-6ee1-4673-bd14-33bd53a653cd";
+const MISSION_TWO_ID = "9378e650-a177-4c7b-87a4-25b9c244c50a";
 
 let currentStudent = null;
 let currentUser = null;
@@ -710,6 +748,7 @@ function renderMissions(){
   const list = $("missionList");
   list.replaceChildren();
   $("missionOne").classList.add("hidden");
+  $("missionTwo").classList.add("hidden");
 
   if(!missionsData.length){
     list.textContent = "هنوز مأموریتی ثبت نشده است.";
@@ -756,6 +795,14 @@ function renderMissions(){
 
   if(first && isUnlocked(first) && !isCompleted(MISSION_ONE_ID)){
     $("missionOne").classList.remove("hidden");
+  }
+
+  const second = missionsData.find(
+    m => String(m.id) === MISSION_TWO_ID
+  );
+
+  if(second && isUnlocked(second) && !isCompleted(MISSION_TWO_ID)){
+    $("missionTwo").classList.remove("hidden");
   }
 }
 
@@ -809,6 +856,979 @@ async function submitMissionOne(){
       "ثبت پاسخ انجام نشد: " + (error.message || "خطای نامشخص");
   }finally{
     $("submitMission").disabled = false;
+  }
+}
+
+/* ارسال پاسخ مأموریت دوم */
+async function submitMissionTwo(){
+  const a1 = $("mission2Answer1").value.trim();
+  const a2 = $("mission2Answer2").value.trim();
+  const a3 = $("mission2Answer3").value.trim();
+
+  if(!a1 || !a2 || !a3){
+    $("missionTwoMessage").textContent = "لطفاً هر سه قفل را پاسخ بده.";
+    return;
+  }
+
+  if(!currentStudent){
+    $("missionTwoMessage").textContent = "اطلاعات دانش‌آموز پیدا نشد.";
+    return;
+  }
+
+  if(isCompleted(MISSION_TWO_ID)){
+    $("missionTwoMessage").textContent = "پاسخ این مأموریت قبلاً ثبت شده است.";
+    return;
+  }
+
+  const missionTwo = missionsData.find(m => String(m.id) === MISSION_TWO_ID);
+  if(!missionTwo || !isUnlocked(missionTwo)){
+    $("missionTwoMessage").textContent = "این مأموریت هنوز در دسترس نیست.";
+    return;
+  }
+
+  $("submitMissionTwo").disabled = true;
+  $("missionTwoMessage").textContent = "در حال ثبت پاسخ‌ها...";
+
+  const answerText =
+    "قفل اول (۲۵ امتیاز):\n" + a1 +
+    "\n\nقفل دوم (۳۰ امتیاز):\n" + a2 +
+    "\n\nقفل سوم (۴۵ امتیاز):\n" + a3;
+
+  try{
+    const {data,error} = await db.from("answers").insert({
+      student_id:currentStudent.id,
+      mission_id:MISSION_TWO_ID,
+      answer_text:answerText,
+      submitted_at:new Date().toISOString(),
+      is_submitted:true
+    }).select().single();
+
+    if(error) throw error;
+
+    answersData.push(data);
+    $("missionTwoMessage").textContent = "پاسخ مأموریت دوم با موفقیت ثبت شد.";
+    renderMissions();
+  }catch(error){
+    console.error("Mission 2 submit error:",error);
+    $("missionTwoMessage").textContent =
+      "ثبت پاسخ انجام نشد: " + (error.message || "خطای نامشخص");
+  }finally{
+    $("submitMissionTwo").disabled = false;
+  }
+}
+  <!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101d2a">
+<title>پرواز | عملیات کشف حقیقت</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
+
+:root{
+  --bg:#0b1722;
+  --panel:#142a3a;
+  --panel2:#1b3548;
+  --gold:#d8b45d;
+  --gold2:#f0d68e;
+  --text:#f7f2e7;
+  --muted:#aabac4;
+  --green:#62c49b;
+  --red:#e58b83;
+  --line:rgba(216,180,93,.25);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Vazirmatn,Tahoma,sans-serif;
+  background:
+    radial-gradient(ellipse at 50% -20%,#28475a 0%,transparent 55%),
+    linear-gradient(145deg,#09141e,#102333 55%,#0b1722);
+  color:var(--text);
+  min-height:100vh;
+  line-height:1.9;
+}
+button,input,textarea{font:inherit}
+.container{width:min(960px,94%);margin:25px auto 55px}
+.header{
+  position:relative;
+  overflow:hidden;
+  text-align:center;
+  padding:30px 18px 25px;
+  margin-bottom:22px;
+  border:1px solid var(--line);
+  border-radius:24px;
+  background:linear-gradient(135deg,#19394c,#102637);
+  box-shadow:0 18px 45px #0005;
+}
+.header:before,.header:after{
+  content:"";
+  position:absolute;
+  width:170px;height:170px;
+  border:1px solid #d8b45d22;
+  border-radius:50%;
+}
+.header:before{top:-110px;right:-60px}
+.header:after{bottom:-130px;left:-50px}
+.logo{
+  display:inline-grid;
+  place-items:center;
+  width:65px;height:65px;
+  border:1px solid var(--gold);
+  border-radius:20px;
+  color:var(--gold2);
+  font-size:30px;
+  margin-bottom:8px;
+  background:#d8b45d12;
+}
+h1{font-size:35px;color:var(--gold2);margin:0;font-weight:900}
+.subtitle{color:var(--muted);margin:3px 0 0;font-size:14px}
+.card{
+  background:linear-gradient(145deg,#183246,#122838);
+  border:1px solid var(--line);
+  border-radius:19px;
+  padding:22px;
+  margin-bottom:17px;
+  box-shadow:0 12px 30px #0002;
+}
+h2{font-size:21px;color:var(--gold2);margin:0 0 15px}
+h3{font-size:17px;color:var(--gold2);margin:0 0 8px}
+p{margin:8px 0}
+label{display:block;color:#e8d9ad;font-size:14px;margin-top:12px}
+input,textarea{
+  width:100%;
+  border:1px solid #d6c18a55;
+  border-radius:11px;
+  padding:13px 14px;
+  margin-top:6px;
+  background:#f4f0e5;
+  color:#182a38;
+  outline:none;
+}
+input:focus,textarea:focus{
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px #d8b45d25;
+}
+textarea{min-height:120px;resize:vertical}
+button{
+  border:0;
+  border-radius:11px;
+  padding:12px 17px;
+  background:linear-gradient(135deg,#f0d68e,#c29a43);
+  color:#152637;
+  font-weight:800;
+  cursor:pointer;
+  transition:.2s;
+}
+button:hover{filter:brightness(1.07);transform:translateY(-1px)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+button.secondary{
+  color:var(--gold2);
+  background:#d8b45d15;
+  border:1px solid var(--line);
+}
+button.danger{
+  color:#ffd8d4;
+  background:#8d3f3b;
+}
+.full{width:100%;margin-top:16px}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+.gold{color:var(--gold2)}
+.green{color:var(--green)}
+.message{color:var(--gold2);font-size:14px;margin-top:12px}
+.divider{height:1px;background:var(--line);margin:18px 0}
+.topline{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.pill{
+  display:inline-block;
+  padding:4px 11px;
+  border:1px solid var(--line);
+  border-radius:30px;
+  color:var(--gold2);
+  background:#d8b45d12;
+  font-size:12px;
+}
+.stat-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:16px;
+}
+.stat{
+  padding:15px;
+  background:#0b1c29;
+  border:1px solid #ffffff0d;
+  border-radius:13px;
+}
+.stat strong{display:block;font-size:23px;color:var(--gold2)}
+.stat span{font-size:12px;color:var(--muted)}
+.mission{
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:16px;
+  margin:12px 0;
+  background:#0d2230;
+}
+.question{
+  padding:15px;
+  background:#0c2130;
+  border:1px solid #ffffff0d;
+  border-radius:13px;
+  margin:13px 0;
+}
+.answer-card{
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:17px;
+  margin:14px 0;
+  background:#0d2230;
+}
+.answer-text{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  padding:13px;
+  border-radius:10px;
+  background:#183449;
+  color:#f5f0df;
+  font-size:14px;
+  margin:12px 0;
+}
+.answer-meta{font-size:12px;color:var(--muted)}
+.score-row{
+  display:grid;
+  grid-template-columns:130px 1fr;
+  gap:10px;
+  align-items:end;
+}
+.score-row input{margin:0}
+.admin-header{
+  border-color:#d8b45d77;
+  background:linear-gradient(135deg,#243d4c,#172d3c);
+}
+.empty{
+  text-align:center;
+  padding:25px 12px;
+  color:var(--muted);
+  border:1px dashed #d8b45d55;
+  border-radius:13px;
+}
+.footer{text-align:center;color:#718795;font-size:12px;margin-top:25px}
+a{color:var(--gold2)}
+@media(max-width:560px){
+  .container{margin-top:12px}
+  .header{padding:23px 12px}
+  h1{font-size:29px}
+  .card{padding:16px}
+  .score-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header class="header">
+  <div class="logo">✦</div>
+  <h1>پرواز</h1>
+  <p class="subtitle">عملیات کشف حقیقت | پرونده ویژه دانش‌آموز</p>
+</header>
+
+<section id="authSection" class="card">
+  <span class="pill">ورود به سامانه</span>
+  <h2 style="margin-top:12px">اتاق عملیات پرواز</h2>
+
+  <div id="studentLoginArea">
+    <label for="accessCode">کد اختصاصی دانش‌آموز</label>
+    <input id="accessCode" autocomplete="off" placeholder="کد اختصاصی را وارد کن">
+
+    <div id="nameArea">
+      <label for="fullName">نام و نام خانوادگی</label>
+      <input id="fullName" placeholder="فقط برای ثبت‌نام اولیه">
+      <p class="muted">اگر قبلاً ثبت‌نام کرده‌ای، نام را خالی بگذار.</p>
+    </div>
+
+    <button id="mainButton" class="full">ورود / ثبت‌نام دانش‌آموز</button>
+  </div>
+
+  <div class="divider"></div>
+  <button id="showAdminLogin" class="secondary full">ورود مدیر سامانه</button>
+
+  <div id="adminLoginArea" class="hidden">
+    <h3 style="margin-top:15px">ورود به پنل مدیریت</h3>
+    <label for="adminEmail">ایمیل مدیر</label>
+    <input id="adminEmail" type="email" autocomplete="username" placeholder="ایمیل حساب مدیر">
+    <label for="adminPassword">رمز عبور</label>
+    <input id="adminPassword" type="password" autocomplete="current-password" placeholder="رمز عبور">
+    <button id="adminLoginButton" class="full">ورود به پنل مدیر</button>
+    <button id="backToStudent" class="secondary full">بازگشت به ورود دانش‌آموز</button>
+  </div>
+
+  <p id="message" class="message"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+  <div class="card">
+    <div class="topline">
+      <span class="pill">پرونده شخصی دانش‌آموز</span>
+      <span class="pill">سامانه پرواز</span>
+    </div>
+    <h2 style="margin-top:13px">خوش آمدی، <span id="studentName"></span></h2>
+    <p>شهید اختصاص‌یافته: <strong id="martyrName" class="gold"></strong></p>
+    <div class="stat-grid">
+      <div class="stat">
+        <strong id="totalScore">۰</strong>
+        <span>مجموع امتیاز</span>
+      </div>
+      <div class="stat">
+        <strong id="completedCount">۰</strong>
+        <span>مأموریت تکمیل‌شده</span>
+      </div>
+    </div>
+    <button id="logoutButton" class="secondary full">خروج از حساب</button>
+  </div>
+
+  <div class="card">
+    <h2>پرونده شهید</h2>
+    <p id="martyrBiography">در حال دریافت اطلاعات پرونده...</p>
+    <p id="martyrDetails" class="muted"></p>
+    <a id="martyrSource" class="hidden" target="_blank" rel="noopener">مشاهده منبع پرونده ↗</a>
+  </div>
+
+  <div class="card">
+    <h2>مأموریت‌های شما</h2>
+    <div id="missionList"></div>
+  </div>
+
+  <div id="missionOne" class="card hidden">
+    <span class="pill">مأموریت شماره ۰۱</span>
+    <h2 style="margin-top:12px">عملیات کشف حقیقت</h2>
+    <p class="muted">پرونده شهید اختصاص‌یافته را مطالعه کن و با استناد به اطلاعات آن پاسخ بده.</p>
+
+    <div class="question">
+      <strong>۱. کدام ویژگی یا انتخاب مهم این شهید، مسیر زندگی او را متمایز می‌کند؟ با دلیل توضیح بده.</strong>
+      <textarea id="answer1" placeholder="پاسخ خود را بنویس..."></textarea>
+    </div>
+    <div class="question">
+      <strong>۲. از میان اطلاعات پرونده، کدام رویداد یا تصمیم را نقطه عطف زندگی او می‌دانی؟ چرا؟</strong>
+      <textarea id="answer2" placeholder="پاسخ خود را بنویس..."></textarea>
+    </div>
+    <div class="question">
+      <strong>۳. اگر بخواهی یک پیام از زندگی این شهید برای نوجوانان امروز استخراج کنی، آن پیام چیست؟ به چه اطلاعاتی تکیه می‌کنی؟</strong>
+      <textarea id="answer3" placeholder="پاسخ خود را بنویس..."></textarea>
+    </div>
+
+    <button id="submitMission" class="full">ثبت نهایی پاسخ‌ها</button>
+    <p id="missionMessage" class="message"></p>
+  </div>
+
+  <div id="missionTwo" class="card hidden">
+    <span class="pill">مأموریت شماره ۰۲ | ۱۰۰ امتیاز</span>
+    <h2 style="margin-top:12px">رمزگشایی ابجد</h2>
+    <p class="muted">سه قفل رمزآلود را با استفاده از جدول ابجد کبیر باز کن. ارزش هر حرف را پیدا کن و حروف را به همان ترتیب کنار هم بنویس.</p>
+
+    <div class="question">
+      <strong>راهنمای ابجد کبیر</strong>
+      <p class="muted">ا=۱، ب=۲، ج=۳، د=۴، ه=۵، و=۶، ز=۷، ح=۸، ط=۹، ی=۱۰، ک=۲۰، ل=۳۰، م=۴۰، ن=۵۰، س=۶۰، ع=۷۰، ف=۸۰، ص=۹۰، ق=۱۰۰، ر=۲۰۰، ش=۳۰۰، ت=۴۰۰، ث=۵۰۰، خ=۶۰۰، ذ=۷۰۰، ض=۸۰۰، ظ=۹۰۰، غ=۱۰۰۰</p>
+    </div>
+
+    <div class="question">
+      <strong>قفل اول | کشف واژه — ۲۵ امتیاز</strong>
+      <p>۲۰۰ + ۱ + ۵ = ۲۰۶</p>
+      <p class="muted">سه حرف متناظر با این عددها را به ترتیب پیدا کن و واژه را بنویس.</p>
+      <label for="mission2Answer1">پاسخ قفل اول</label>
+      <input id="mission2Answer1" autocomplete="off" placeholder="واژه اول">
+    </div>
+
+    <div class="question">
+      <strong>قفل دوم | پیام پنهان — ۳۰ امتیاز</strong>
+      <p>۵۰ + ۶ + ۲۰۰ = ۲۵۶</p>
+      <p class="muted">حروف متناظر را به ترتیب کنار هم قرار بده. چه واژه‌ای به دست می‌آید؟</p>
+      <label for="mission2Answer2">پاسخ قفل دوم</label>
+      <input id="mission2Answer2" autocomplete="off" placeholder="واژه دوم">
+    </div>
+
+    <div class="question">
+      <strong>قفل سوم | رمز نهایی — ۴۵ امتیاز</strong>
+      <p>دو واژه‌ای را که در قفل اول و دوم کشف کردی، کنار هم قرار بده.</p>
+      <p class="muted">پیام نهایی چیست؟ در یک تا دو جمله توضیح بده چرا این پیام را انتخاب کردی.</p>
+      <label for="mission2Answer3">پاسخ قفل سوم و توضیح</label>
+      <textarea id="mission2Answer3" placeholder="پیام نهایی و توضیح خود را بنویس..."></textarea>
+    </div>
+
+    <button id="submitMissionTwo" class="full">ثبت نهایی مأموریت دوم</button>
+    <p id="missionTwoMessage" class="message"></p>
+  </div>
+</section>
+
+<section id="adminDashboard" class="hidden">
+  <div class="card admin-header">
+    <div class="topline">
+      <span class="pill">پنل مدیریت</span>
+      <span class="pill green">حساب مدیر تأیید شد</span>
+    </div>
+    <h2 style="margin-top:13px">اتاق فرمان پرواز</h2>
+    <p class="muted">مدیریت پاسخ‌ها و ارزیابی مأموریت‌های دانش‌آموزان</p>
+    <div class="stat-grid">
+      <div class="stat">
+        <strong id="adminStudentCount">۰</strong>
+        <span>دانش‌آموز</span>
+      </div>
+      <div class="stat">
+        <strong id="adminAnswerCount">۰</strong>
+        <span>پاسخ ثبت‌شده</span>
+      </div>
+    </div>
+    <button id="adminLogoutButton" class="secondary full">خروج از پنل مدیر</button>
+  </div>
+
+  <div class="card">
+    <div class="topline">
+      <h2>پاسخ‌های مأموریت‌ها</h2>
+      <button id="refreshAdmin" class="secondary">بروزرسانی</button>
+    </div>
+    <p class="muted">پاسخ‌ها را بررسی کن و برای هر دانش‌آموز نمره‌ای بین صفر تا ۱۰۰ ثبت کن.</p>
+    <div id="adminAnswers">
+      <div class="empty">در حال دریافت پاسخ‌ها...</div>
+    </div>
+  </div>
+</section>
+
+<div class="footer">پرواز | سامانه آموزشی عملیات کشف حقیقت</div>
+</div>
+
+<script>
+"use strict";
+
+const SUPABASE_URL = "https://onstvalbtzttksttarmx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_sKayY6RVTM8YQo5sfZPlYw_xNclWeg-";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const MISSION_ONE_ID = "63984c63-6ee1-4673-bd14-33bd53a653cd";
+const MISSION_TWO_ID = "9378e650-a177-4c7b-87a4-25b9c244c50a";
+
+let currentStudent = null;
+let currentUser = null;
+let missionsData = [];
+let answersData = [];
+let scoresData = [];
+let settingsData = [];
+let serverTimeOffset = 0;
+let adminStudents = [];
+let adminMartyrs = [];
+let adminAnswers = [];
+let adminScores = [];
+let adminMissions = [];
+
+const $ = id => document.getElementById(id);
+
+function faNumber(value){
+  return Number(value || 0).toLocaleString("fa-IR");
+}
+
+function showMessage(text){
+  $("message").textContent = text;
+}
+
+function currentTime(){
+  return Date.now() + serverTimeOffset;
+}
+
+function isCompleted(missionId){
+  return answersData.some(a =>
+    String(a.mission_id) === String(missionId) &&
+    a.is_submitted === true
+  );
+}
+
+/* تغییر حالت ورود */
+$("showAdminLogin").addEventListener("click", () => {
+  $("studentLoginArea").classList.add("hidden");
+  $("showAdminLogin").classList.add("hidden");
+  $("adminLoginArea").classList.remove("hidden");
+  showMessage("");
+});
+
+$("backToStudent").addEventListener("click", () => {
+  $("adminLoginArea").classList.add("hidden");
+  $("studentLoginArea").classList.remove("hidden");
+  $("showAdminLogin").classList.remove("hidden");
+  showMessage("");
+});
+
+/* ورود دانش‌آموز قبلی */
+async function loginStudent(){
+  const code = $("accessCode").value.trim();
+  const {data,error} = await db.functions.invoke("student-login", {
+    body:{code}
+  });
+
+  if(error) throw error;
+  if(!data || !data.success){
+    throw new Error(data?.message || "ورود با این کد انجام نشد.");
+  }
+
+  if(data.token_hash){
+    const {error:authError} = await db.auth.verifyOtp({
+      token_hash:data.token_hash,
+      type:"magiclink"
+    });
+    if(authError) throw authError;
+  }
+
+  await loadStudentDashboard();
+}
+
+/* ثبت‌نام دانش‌آموز جدید */
+async function registerStudent(){
+  const code = $("accessCode").value.trim();
+  const fullName = $("fullName").value.trim();
+
+  if(!fullName) throw new Error("نام کامل را وارد کن.");
+
+  const {data,error} = await db.functions.invoke("student-register", {
+    body:{code,full_name:fullName}
+  });
+
+  if(error) throw error;
+  if(!data || !data.success){
+    throw new Error(data?.message || "ثبت‌نام انجام نشد.");
+  }
+
+  if(data.token_hash){
+    const {error:authError} = await db.auth.verifyOtp({
+      token_hash:data.token_hash,
+      type:"magiclink"
+    });
+    if(authError) throw authError;
+  }
+
+  await loadStudentDashboard();
+}
+
+/* ورود دانش‌آموز */
+async function handleStudentLogin(){
+  const code = $("accessCode").value.trim();
+  const fullName = $("fullName").value.trim();
+
+  if(!code){
+    showMessage("کد اختصاصی را وارد کن.");
+    return;
+  }
+
+  $("mainButton").disabled = true;
+  showMessage("در حال بررسی اطلاعات...");
+
+  try{
+    if(fullName){
+      await registerStudent();
+    }else{
+      await loginStudent();
+    }
+  }catch(error){
+    console.error(error);
+    showMessage(error.message || "خطا در ورود.");
+  }finally{
+    $("mainButton").disabled = false;
+  }
+}
+
+/* بررسی اینکه حساب واردشده مدیر است */
+async function verifyAdmin(user){
+  const {data,error} = await db.from("admin_profiles")
+    .select("id,username,auth_user_id")
+    .eq("auth_user_id",user.id)
+    .maybeSingle();
+
+  if(error) throw error;
+  return !!data;
+}
+
+/* ورود مدیر */
+async function handleAdminLogin(){
+  const email = $("adminEmail").value.trim();
+  const password = $("adminPassword").value;
+
+  if(!email || !password){
+    showMessage("ایمیل و رمز عبور را وارد کن.");
+    return;
+  }
+
+  $("adminLoginButton").disabled = true;
+  showMessage("در حال بررسی حساب مدیر...");
+
+  try{
+    const {data,error} = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if(error) throw error;
+    if(!data.user) throw new Error("حساب کاربری پیدا نشد.");
+
+    const allowed = await verifyAdmin(data.user);
+
+    if(!allowed){
+      await db.auth.signOut();
+      throw new Error("این حساب در فهرست مدیران سامانه ثبت نشده است.");
+    }
+
+    currentUser = data.user;
+    await loadAdminDashboard();
+
+  }catch(error){
+    console.error(error);
+    showMessage(error.message || "ورود مدیر انجام نشد.");
+  }finally{
+    $("adminLoginButton").disabled = false;
+  }
+}
+
+/* بررسی نشست فعلی و تعیین نوع حساب */
+async function checkSession(){
+  try{
+    const {data,error} = await db.auth.getSession();
+    if(error) throw error;
+    if(!data.session) return;
+
+    currentUser = data.session.user;
+
+    const isAdmin = await verifyAdmin(currentUser);
+    if(isAdmin){
+      await loadAdminDashboard();
+    }else{
+      await loadStudentDashboard();
+    }
+  }catch(error){
+    console.error("Session check:",error);
+  }
+}
+
+/* دریافت داشبورد دانش‌آموز */
+async function loadStudentDashboard(){
+  const {data:authData,error:authError} = await db.auth.getUser();
+
+  if(authError || !authData.user){
+    throw new Error("نشست کاربری پیدا نشد. دوباره وارد شو.");
+  }
+
+  currentUser = authData.user;
+
+  const {data:student,error} = await db.from("students")
+    .select("*")
+    .eq("auth_user_id",authData.user.id)
+    .single();
+
+  if(error || !student){
+    throw new Error("اطلاعات دانش‌آموز پیدا نشد.");
+  }
+
+  currentStudent = student;
+
+  const {data:martyr,error:martyrError} = await db.from("martyrs")
+    .select("*")
+    .eq("id",student.martyr_id)
+    .single();
+
+  if(martyrError) throw martyrError;
+
+  const results = await Promise.all([
+    db.from("missions").select("*").order("stage_number"),
+    db.from("answers").select("*").eq("student_id",student.id),
+    db.from("scores").select("*").eq("student_id",student.id),
+    db.from("game_settings").select("*")
+  ]);
+
+  for(const result of results){
+    if(result.error) throw result.error;
+  }
+
+  const [missions,answers,scores,settings] = results;
+
+  const {data:serverTimeData,error:timeError} =
+    await db.rpc("get_server_time");
+
+  if(timeError) throw new Error("دریافت ساعت سرور انجام نشد.");
+
+  const serverMillis = new Date(serverTimeData).getTime();
+  if(!Number.isFinite(serverMillis)){
+    throw new Error("زمان دریافتی از سرور معتبر نیست.");
+  }
+
+  serverTimeOffset = serverMillis - Date.now();
+
+  missionsData = missions.data || [];
+  answersData = answers.data || [];
+  scoresData = scores.data || [];
+  settingsData = settings.data || [];
+
+  $("studentName").textContent = student.full_name;
+  $("martyrName").textContent = martyr?.full_name || "ثبت نشده";
+
+  const total = scoresData.reduce((sum,s) => sum + Number(s.score || 0),0);
+  $("totalScore").textContent = faNumber(total);
+
+  const completed = answersData.filter(a => a.is_submitted === true).length;
+  $("completedCount").textContent = faNumber(completed);
+
+  $("martyrBiography").textContent =
+    martyr?.biography || "هنوز شرح زندگی این شهید ثبت نشده است.";
+
+  $("martyrDetails").textContent = [
+    martyr?.birthplace,
+    martyr?.martyrdom_place,
+    martyr?.martyrdom_date
+  ].filter(Boolean).join(" | ");
+
+  if(martyr?.source_url){
+    $("martyrSource").href = martyr.source_url;
+    $("martyrSource").classList.remove("hidden");
+  }else{
+    $("martyrSource").classList.add("hidden");
+  }
+
+  $("authSection").classList.add("hidden");
+  $("adminDashboard").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+
+  renderMissions();
+}
+
+/* زمان‌بندی مأموریت‌ها */
+function isUnlocked(mission){
+  const stage = Number(mission.stage_number);
+  const setting = settingsData.find(s => Number(s.stage_number) === stage);
+
+  if(!setting || String(setting.is_open).toLowerCase() !== "true"){
+    return false;
+  }
+
+  const now = currentTime();
+  const start = setting.start_at ? new Date(setting.start_at).getTime() : null;
+  const end = setting.end_at ? new Date(setting.end_at).getTime() : null;
+
+  if(start !== null && Number.isFinite(start) && now < start) return false;
+  if(end !== null && Number.isFinite(end) && now >= end) return false;
+
+  if(stage === 1) return true;
+
+  const previous = missionsData.find(
+    m => Number(m.stage_number) === stage - 1
+  );
+
+  return !!previous && isCompleted(previous.id);
+}
+
+function lockReason(mission){
+  const stage = Number(mission.stage_number);
+  const setting = settingsData.find(s => Number(s.stage_number) === stage);
+
+  if(!setting) return "تنظیمات زمان‌بندی این مرحله پیدا نشد.";
+  if(String(setting.is_open).toLowerCase() !== "true"){
+    return "این مرحله هنوز توسط مدیر باز نشده است.";
+  }
+
+  const now = currentTime();
+  const start = setting.start_at ? new Date(setting.start_at).getTime() : null;
+  const end = setting.end_at ? new Date(setting.end_at).getTime() : null;
+
+  if(start !== null && Number.isFinite(start) && now < start){
+    return "زمان شروع مأموریت نرسیده است.";
+  }
+  if(end !== null && Number.isFinite(end) && now >= end){
+    return "زمان این مأموریت به پایان رسیده است.";
+  }
+
+  if(stage > 1){
+    const previous = missionsData.find(
+      m => Number(m.stage_number) === stage - 1
+    );
+    if(!previous) return "مأموریت قبلی پیدا نشد.";
+    if(!isCompleted(previous.id)) return "ابتدا مأموریت قبلی را تکمیل کن.";
+  }
+
+  return "این مأموریت فعلاً در دسترس نیست.";
+}
+
+/* نمایش مأموریت‌ها */
+function renderMissions(){
+  const list = $("missionList");
+  list.replaceChildren();
+  $("missionOne").classList.add("hidden");
+  $("missionTwo").classList.add("hidden");
+
+  if(!missionsData.length){
+    list.textContent = "هنوز مأموریتی ثبت نشده است.";
+    return;
+  }
+
+  missionsData.forEach(mission => {
+    const box = document.createElement("div");
+    box.className = "mission";
+
+    const title = document.createElement("h3");
+    title.textContent = mission.title;
+
+    const desc = document.createElement("p");
+    desc.className = "muted";
+    desc.textContent = mission.description || "";
+
+    const status = document.createElement("p");
+    status.className = isCompleted(mission.id) ? "green" : "muted";
+
+    status.textContent = isCompleted(mission.id)
+      ? "✓ پاسخ شما ثبت شده است."
+      : isUnlocked(mission)
+        ? "● مأموریت در دسترس است."
+        : "🔒 " + lockReason(mission);
+
+    const score = scoresData.find(
+      s => String(s.mission_id) === String(mission.id)
+    );
+
+    const scoreText = document.createElement("p");
+    scoreText.className = "muted";
+    scoreText.textContent = score
+      ? `امتیاز شما: ${score.score} از ${mission.max_score || 100}`
+      : `امتیاز مأموریت: ${mission.max_score || 100}`;
+
+    box.append(title,desc,status,scoreText);
+    list.appendChild(box);
+  });
+
+  const first = missionsData.find(
+    m => String(m.id) === MISSION_ONE_ID
+  );
+
+  if(first && isUnlocked(first) && !isCompleted(MISSION_ONE_ID)){
+    $("missionOne").classList.remove("hidden");
+  }
+
+  const second = missionsData.find(
+    m => String(m.id) === MISSION_TWO_ID
+  );
+
+  if(second && isUnlocked(second) && !isCompleted(MISSION_TWO_ID)){
+    $("missionTwo").classList.remove("hidden");
+  }
+}
+
+/* ارسال پاسخ مأموریت اول */
+async function submitMissionOne(){
+  const a1 = $("answer1").value.trim();
+  const a2 = $("answer2").value.trim();
+  const a3 = $("answer3").value.trim();
+
+  if(!a1 || !a2 || !a3){
+    $("missionMessage").textContent = "لطفاً به هر سه سؤال پاسخ بده.";
+    return;
+  }
+
+  if(!currentStudent){
+    $("missionMessage").textContent = "اطلاعات دانش‌آموز پیدا نشد.";
+    return;
+  }
+
+  if(isCompleted(MISSION_ONE_ID)){
+    $("missionMessage").textContent = "پاسخ این مأموریت قبلاً ثبت شده است.";
+    return;
+  }
+
+  $("submitMission").disabled = true;
+  $("missionMessage").textContent = "در حال ثبت پاسخ‌ها...";
+
+  const answerText =
+    "پاسخ سؤال اول:\n" + a1 +
+    "\n\nپاسخ سؤال دوم:\n" + a2 +
+    "\n\nپاسخ سؤال سوم:\n" + a3;
+
+  try{
+    const {data,error} = await db.from("answers").insert({
+      student_id:currentStudent.id,
+      mission_id:MISSION_ONE_ID,
+      answer_text:answerText,
+      submitted_at:new Date().toISOString(),
+      is_submitted:true
+    }).select().single();
+
+    if(error) throw error;
+
+    answersData.push(data);
+    $("missionMessage").textContent = "پاسخ‌ها با موفقیت ثبت شدند.";
+    renderMissions();
+
+  }catch(error){
+    console.error(error);
+    $("missionMessage").textContent =
+      "ثبت پاسخ انجام نشد: " + (error.message || "خطای نامشخص");
+  }finally{
+    $("submitMission").disabled = false;
+  }
+}
+
+/* ارسال پاسخ مأموریت دوم */
+async function submitMissionTwo(){
+  const a1 = $("mission2Answer1").value.trim();
+  const a2 = $("mission2Answer2").value.trim();
+  const a3 = $("mission2Answer3").value.trim();
+
+  if(!a1 || !a2 || !a3){
+    $("missionTwoMessage").textContent = "لطفاً هر سه قفل را پاسخ بده.";
+    return;
+  }
+
+  if(!currentStudent){
+    $("missionTwoMessage").textContent = "اطلاعات دانش‌آموز پیدا نشد.";
+    return;
+  }
+
+  if(isCompleted(MISSION_TWO_ID)){
+    $("missionTwoMessage").textContent = "پاسخ این مأموریت قبلاً ثبت شده است.";
+    return;
+  }
+
+  const missionTwo = missionsData.find(m => String(m.id) === MISSION_TWO_ID);
+  if(!missionTwo || !isUnlocked(missionTwo)){
+    $("missionTwoMessage").textContent = "این مأموریت هنوز در دسترس نیست.";
+    return;
+  }
+
+  $("submitMissionTwo").disabled = true;
+  $("missionTwoMessage").textContent = "در حال ثبت پاسخ‌ها...";
+
+  const answerText =
+    "قفل اول (۲۵ امتیاز):\n" + a1 +
+    "\n\nقفل دوم (۳۰ امتیاز):\n" + a2 +
+    "\n\nقفل سوم (۴۵ امتیاز):\n" + a3;
+
+  try{
+    const {data,error} = await db.from("answers").insert({
+      student_id:currentStudent.id,
+      mission_id:MISSION_TWO_ID,
+      answer_text:answerText,
+      submitted_at:new Date().toISOString(),
+      is_submitted:true
+    }).select().single();
+
+    if(error) throw error;
+
+    answersData.push(data);
+    $("missionTwoMessage").textContent = "پاسخ مأموریت دوم با موفقیت ثبت شد.";
+    renderMissions();
+  }catch(error){
+    console.error("Mission 2 submit error:",error);
+    $("missionTwoMessage").textContent =
+      "ثبت پاسخ انجام نشد: " + (error.message || "خطای نامشخص");
+  }finally{
+    $("submitMissionTwo").disabled = false;
   }
 }
 
@@ -1034,6 +2054,7 @@ async function logout(){
 $("mainButton").addEventListener("click",handleStudentLogin);
 $("adminLoginButton").addEventListener("click",handleAdminLogin);
 $("submitMission").addEventListener("click",submitMissionOne);
+$("submitMissionTwo").addEventListener("click",submitMissionTwo);
 $("logoutButton").addEventListener("click",logout);
 $("adminLogoutButton").addEventListener("click",logout);
 
